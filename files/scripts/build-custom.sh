@@ -2,7 +2,6 @@
 set -oue pipefail
 
 GH="github.com"
-API="https://github.com"
 
 # 1. Определяем точную версию ядра внутри собираемого образа
 KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n 1)
@@ -16,7 +15,7 @@ install -D -m 0644 /tmp/it87/it87.ko "/usr/lib/modules/${KERNEL_VERSION}/extra/i
 depmod -a "${KERNEL_VERSION}"
 
 # 4. Скачиваем и устанавливаем последний Happ.linux.x64.rpm с GitHub
-HAPP_RPM_URL=$(curl -sL "https://${API}/repos/Happ-proxy/happ-desktop/releases/latest" \
+HAPP_RPM_URL=$(curl -sL "https://${GH}/repos/Happ-proxy/happ-desktop/releases/latest" \
   | grep -oE 'https://[^"]+Happ\.linux\.x64\.rpm' \
   | head -n 1)
 
