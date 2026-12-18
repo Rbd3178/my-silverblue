@@ -48,12 +48,15 @@ modules:
       enabled:
         - coolercontrold.service
 
-  # Автоматически ставит Flatpak-пакеты (Яндекс Браузер, Bottles и обе ветки VA-API для NVIDIA)
+    # Автоматически ставит Flatpak-пакеты (Яндекс Браузер, Bottles и обе ветки VA-API для NVIDIA)
   - type: default-flatpaks
-    notify: true
-    system:
-      install:
-        - ru.yandex.Browser
-        - com.usebottles.bottles
-        - org.freedesktop.Platform.VAAPI.nvidia/x86_64/25.08
-        - org.freedesktop.Platform.VAAPI.nvidia/x86_64/26.08
+    configurations:
+      - notify: true
+        scope: system
+        repo:
+          title: Flathub (system)
+        install:
+          - ru.yandex.Browser
+          - com.usebottles.bottles
+          - org.freedesktop.Platform.VAAPI.nvidia/x86_64/25.08
+          - org.freedesktop.Platform.VAAPI.nvidia/x86_64/26.08
