@@ -1,45 +1,63 @@
----
-# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image will be published to ghcr.io/<user>/<name>
-name: template
-# description will be included in the image's metadata
-description: This is my personal OS image.
+# yaml-language-server: $schema=https://blue-build.org
+name: my-silverblue
+description: Custom Fedora Silverblue with NVIDIA, CoolerControl, it87, CRT EDID, Canon MF3010 and Happ
+base-image: ghcr.io/ublue-os/silverblue-nvidia
+image-version: latest
 
-# the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: latest # You can pin to a specific version of Fedora as well
-
-# module configuration, executed in order
-# you can include multiple instances of the same module
 modules:
+  # Копирует файлы из files/system/* в корень образа (/etc/firmware, /etc/modules-load.d, /usr/local/bin)
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: /
 
+  # Вшивает параметры ядра для ЭЛТ-монитора и чипа материнской платы ASUS
+  - type: kargs
+    arch: x86_64
+    kargs:
+      - drm.edid_firmware=HDMI-A-1:edid/samsung-959nf.bin
+      - it87.ignore_resource_conflict=1
+
+  # Подключает COPR для CoolerControl, ставит нужные пакеты и удаляет системный Firefox
   - type: dnf
     repos:
       copr:
-        - atim/starship
+        - codifryed/CoolerControl
+      cleanup: true
     install:
       packages:
-        - micro
-        - starship
+        - coolercontrol
+        - lm_sensors
+        - colord
+        - python3-gobject
+        - kernel-devel
+        - gcc
+        - make
+        - git
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
         - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        - firefox-langpacks
 
+  # Запускает компиляцию it87, установку Happ Desktop, драйвера Canon и настройку gnome-gamma-tool
+  - type: script
+    scripts:
+      - build-custom.sh
+
+  # Включает системный демон CoolerControl при загрузке ОС
+  - type: systemd
+    system:
+      enabled:
+        - coolercontrold.service
+
+  # Автоматически ставит Flatpak-пакеты (Яндекс Браузер, Bottles и обе ветки VA-API для NVIDIA)
   - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
-
-  - type: signing # this sets up the proper policy & signing files for signed images to work fully
+    notify: true
+    system:
+      repo-url: https://flathub.org
+      repo-name: flathub
+      install:
+        - ru.yandex.Browser
+        - com.usebottles.bottles
+        - org.freedesktop.Platform.VAAPI.nvidia/x86_64/25.08
+        - org.freedesktop.Platform.VAAPI.nvidia/x86_64/26.08
