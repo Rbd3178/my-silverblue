@@ -23,7 +23,7 @@ curl -fLsS "https://${GH}/Happ-proxy/happ-desktop/releases/latest/download/Happ.
 dnf5 install -y /tmp/happ.rpm
 
 # 6. Устанавливаем драйвер принтера Canon MF3010 из репозитория
-dnf5 install -y /tmp/files/rpms/cnrdrvcups-ufr2-uk.x86_64.rpm
+dnf5 install -y --setopt=tsflags=noscripts /tmp/files/rpms/cnrdrvcups-ufr2-uk.x86_64.rpm
 
 # 7. Делаем gnome-gamma-tool исполняемым
 chmod +x /usr/bin/gnome-gamma-tool
