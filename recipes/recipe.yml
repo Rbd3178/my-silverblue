@@ -29,7 +29,6 @@ modules:
         - lm_sensors
         - colord
         - python3-gobject
-        - kernel-devel
         - gcc
         - make
         - git
