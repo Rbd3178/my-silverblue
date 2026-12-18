@@ -8,7 +8,7 @@ KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | hea
 
 # 2. Клонируем и компилируем it87 под это ядро
 git clone --depth=1 "https://${GH}/frankcrawford/it87.git" /tmp/it87
-make -C /tmp/it87 KERNEL_RELEASE="${KERNEL_VERSION}"
+make -C /tmp/it87 TARGET="${KERNEL_VERSION}"
 
 # 3. Устанавливаем модуль в /usr/lib/modules/.../extra и обновляем зависимости ядра
 install -D -m 0644 /tmp/it87/it87.ko "/usr/lib/modules/${KERNEL_VERSION}/extra/it87.ko"
