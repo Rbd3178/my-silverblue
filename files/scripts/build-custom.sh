@@ -25,7 +25,7 @@ dnf5 install -y /tmp/happ.rpm
 dnf5 install -y /tmp/files/rpms/cnrdrvcups-ufr2-uk.x86_64.rpm
 
 # 6. Делаем gnome-gamma-tool исполняемым
-chmod +x /usr/local/bin/gnome-gamma-tool
+chmod +x /usr/bin/gnome-gamma-tool
 
 # 7. Удаляем временные файлы и инструменты сборки
 rm -rf /tmp/it87 /tmp/happ.rpm
