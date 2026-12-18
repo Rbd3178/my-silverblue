@@ -1,33 +1,63 @@
-#!/usr/bin/env bash
-set -oue pipefail
+# yaml-language-server: $schema=https://blue-build.org
+name: my-silverblue
+description: Custom Fedora Silverblue with NVIDIA, CoolerControl, it87, CRT EDID, Canon MF3010 and Happ
+base-image: ghcr.io/ublue-os/silverblue-nvidia
+image-version: latest
 
-# 1. Определяем точную версию ядра внутри собираемого образа
-KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n 1)
+modules:
+  # Копирует файлы из files/system/* в корень образа (/etc/firmware, /etc/modules-load.d, /usr/local/bin)
+  - type: files
+    files:
+      - source: system
+        destination: /
 
-# 2. Клонируем и компилируем it87 под это ядро
-git clone --depth=1 https://github.com /tmp/it87
-cd /tmp/it87
-make KERNEL_RELEASE="${KERNEL_VERSION}"
+  # Вшивает параметры ядра для ЭЛТ-монитора и чипа материнской платы ASUS
+  - type: kargs
+    arch: x86_64
+    kargs:
+      - drm.edid_firmware=HDMI-A-1:edid/samsung-959nf.bin
+      - it87.ignore_resource_conflict=1
 
-# 3. Устанавливаем модуль в /usr/lib/modules/.../extra и обновляем зависимости ядра
-install -D -m 0644 it87.ko "/usr/lib/modules/${KERNEL_VERSION}/extra/it87.ko"
-depmod -a "${KERNEL_VERSION}"
+  # Подключает COPR для CoolerControl, ставит нужные пакеты и удаляет системный Firefox
+  - type: dnf
+    repos:
+      copr:
+        - codifryed/CoolerControl
+      cleanup: true
+    install:
+      packages:
+        - coolercontrol
+        - lm_sensors
+        - colord
+        - python3-gobject
+        - kernel-devel
+        - gcc
+        - make
+        - git
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
 
-# 4. Скачиваем и устанавливаем последний Happ.linux.x64.rpm с GitHub
-HAPP_RPM_URL=$(curl -sL https://github.com \
-  | grep -oE 'https://[^"]+Happ\.linux\.x64\.rpm' \
-  | head -n 1)
+  # Запускает компиляцию it87, установку Happ Desktop, драйвера Canon и настройку gnome-gamma-tool
+  - type: script
+    scripts:
+      - build-custom.sh
 
-curl -fLsS "${HAPP_RPM_URL}" -o /tmp/happ.rpm
-dnf5 install -y /tmp/happ.rpm
+  # Включает системный демон CoolerControl при загрузке ОС
+  - type: systemd
+    system:
+      enabled:
+        - coolercontrold.service
 
-# 5. Устанавливаем драйвер принтера Canon MF3010 из репозитория
-dnf5 install -y /tmp/files/rpms/cnrdrvcups-ufr2-uk.x86_64.rpm
-
-# 6. Делаем gnome-gamma-tool исполняемым
-chmod +x /usr/local/bin/gnome-gamma-tool
-
-# 7. Удаляем временные файлы и инструменты сборки
-rm -rf /tmp/it87 /tmp/happ.rpm
-dnf5 remove -y kernel-devel gcc make git
-dnf5 clean all
+  # Автоматически ставит Flatpak-пакеты (Яндекс Браузер, Bottles и обе ветки VA-API для NVIDIA)
+  - type: default-flatpaks
+    notify: true
+    system:
+      repo-url: https://flathub.org
+      repo-name: flathub
+      install:
+        - ru.yandex.Browser
+        - com.usebottles.bottles
+        - org.freedesktop.Platform.VAAPI.nvidia/x86_64/25.08
+        - org.freedesktop.Platform.VAAPI.nvidia/x86_64/26.08
