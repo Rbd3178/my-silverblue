@@ -21,7 +21,13 @@ HAPP_RPM_URL=$(curl -sL https://github.com \
 curl -fLsS "${HAPP_RPM_URL}" -o /tmp/happ.rpm
 dnf5 install -y /tmp/happ.rpm
 
-# 5. Удаляем временные файлы и инструменты сборки, чтобы не раздувать образ
+# 5. Устанавливаем драйвер принтера Canon MF3010 из репозитория
+dnf5 install -y /tmp/files/rpms/cnrdrvcups-ufr2-uk.x86_64.rpm
+
+# 6. Делаем gnome-gamma-tool исполняемым
+chmod +x /usr/local/bin/gnome-gamma-tool
+
+# 7. Удаляем временные файлы и инструменты сборки
 rm -rf /tmp/it87 /tmp/happ.rpm
 dnf5 remove -y kernel-devel gcc make git
 dnf5 clean all
