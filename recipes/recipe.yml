@@ -36,6 +36,9 @@ modules:
       packages:
         - firefox
         - firefox-langpacks
+        - gnome-tour
+        - yelp
+        - malcontent-control
 
   # Запускает компиляцию it87, установку Happ Desktop, драйвера Canon и настройку gnome-gamma-tool
   - type: script
