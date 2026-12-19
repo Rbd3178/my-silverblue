@@ -13,9 +13,7 @@ dnf5 install -y "kernel-devel-${KERNEL_VERSION}"
 # 3. Клонируем и компилируем it87 под это ядро
 git clone --depth=1 "https://${GH}/frankcrawford/it87.git" /tmp/it87
 make -C /tmp/it87 TARGET="${KERNEL_VERSION}"
-
-# 4. Устанавливаем модуль в /usr/lib/modules/.../extra и обновляем зависимости ядра
-install -D -m 0644 /tmp/it87/it87.ko "/usr/lib/modules/${KERNEL_VERSION}/extra/it87.ko"
+make -C /tmp/it87 TARGET="${KERNEL_VERSION}" install
 depmod -a "${KERNEL_VERSION}"
 
 # 5. Скачиваем и устанавливаем последний Happ.linux.x64.rpm с GitHub
