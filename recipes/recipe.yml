@@ -1,6 +1,6 @@
 name: my-silverblue
 description: Custom Fedora Silverblue with NVIDIA, CoolerControl, it87, CRT EDID, Canon MF3010 and Happ
-base-image: ghcr.io/ublue-os/silverblue-nvidia
+base-image: ghcr.io/blue-build/base-images/fedora-silverblue-nvidia-open
 image-version: latest
 
 modules:
@@ -32,6 +32,7 @@ modules:
         - gcc
         - make
         - git
+        - clang
     remove:
       packages:
         - firefox
