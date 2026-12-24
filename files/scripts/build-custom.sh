@@ -28,5 +28,5 @@ chmod +x /usr/bin/gnome-gamma-tool
 
 # 8. Удаляем временные файлы и инструменты сборки
 rm -rf /tmp/it87 /tmp/happ.rpm
-dnf5 remove -y "kernel-devel-${KERNEL_VERSION}" fedora-repos-archive gcc make git
+dnf5 remove -y "kernel-devel-${KERNEL_VERSION}" fedora-repos-archive
 dnf5 clean all
